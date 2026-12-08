@@ -1,7 +1,7 @@
 {
   "id": "muyzorras",
   "name": "MuyZorras",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Vídeos de MuyZorras con servidores Pornhub, Xvideos y FAKings",
@@ -21,7 +21,6 @@
   ],
   "capabilities": [
     "search",
-    "home",
     "browse",
     "episodes",
     "resolve",
