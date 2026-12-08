@@ -1,0 +1,36 @@
+{
+  "id": "muyzorras",
+  "name": "MuyZorras",
+  "version": "1.0.0",
+  "apiVersion": 14,
+  "entry": "plugin.js",
+  "description": "Vídeos de MuyZorras con servidores Pornhub, Xvideos y FAKings",
+  "author": "community",
+  "homepage": "https://www.muyzorras.com/",
+  "category": "movies",
+  "hosts": [
+    "www.muyzorras.com",
+    "static.muyzorras.com",
+    "tv.fakings.com",
+    "old.fakings.com",
+    "www.xvideos.com",
+    "pornhub.com",
+    "www.pornhub.com",
+    "*.pornhub.com",
+    "s3.eu-west-par.io.cloud.ovh.net"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve",
+    "screen"
+  ],
+  "browser": true,
+  "screen": {
+    "label": "Video"
+  },
+  "streamHosts": "any",
+  "color": "#E90A87"
+}
