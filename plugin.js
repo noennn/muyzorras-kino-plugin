@@ -51,6 +51,26 @@ function attr(tag, name) {
   return m ? clean(m[1]) : "";
 }
 
+const IMAGE_HEADERS = { "Referer": BASE + "/", "User-Agent": UA };
+
+function imgRef(url) {
+  const u = absolute(url || "");
+  return u ? { source: "plugin", handle: u } : undefined;
+}
+
+export async function image(input) {
+  const handle = (input && input.handle) || "";
+  const url = absolute(decodeURIComponent(String(handle || "")));
+  if (!url) throw kino.error("not_found", "sin imagen");
+  const r = await kino.fetch(url, { maxBytes: 300000, headers: IMAGE_HEADERS });
+  if (!r.ok) throw kino.error("not_found", "sin imagen");
+  const bytes = r.base64();
+  let mime = "image/jpeg";
+  if (bytes.indexOf("iVBOR") === 0) mime = "image/png";
+  else if (bytes.indexOf("UklGR") === 0) mime = "image/webp";
+  return { bytes, mime };
+}
+
 function slugify(text) {
   const map = { á: "a", é: "e", í: "i", ó: "o", ú: "u", ü: "u", ñ: "n", Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U", Ü: "U", Ñ: "N" };
   return String(text || "")
@@ -96,7 +116,7 @@ function parseCards(html) {
       ref,
       title,
       kind: "movie",
-      poster: imgM ? clean(imgM[1]) : undefined,
+      poster: imgM ? imgRef(imgM[1]) : undefined,
       open: { screen: { route: "video", args: { ref } } },
     };
     const badges = [];
@@ -313,12 +333,12 @@ export async function episodes(ref) {
     return {
       series: {
         title: info.title,
-        poster: info.poster || undefined,
-        backdrop: info.poster || undefined,
+        poster: imgRef(info.poster),
+        backdrop: imgRef(info.poster),
         overview: bits.join(" · ") || undefined,
         genres: info.cast.slice(0, 3).map((c) => c.name.slice(0, 30)),
       },
-      episodes: [{ season: 1, number: 1, ref: r, title: info.title, still: info.poster || undefined, overview: bits.join(" · ") }],
+      episodes: [{ season: 1, number: 1, ref: r, title: info.title, still: imgRef(info.poster), overview: bits.join(" · ") }],
     };
   }
   const listing = await getListing(r, null);
@@ -334,7 +354,7 @@ export async function details(ref) {
   if (isVideo) {
     const html = await fetchText(r);
     const info = videoInfo(html, r);
-    const out = { title: info.title, poster: info.poster || undefined, backdrop: info.poster || undefined };
+    const out = { title: info.title, poster: imgRef(info.poster), backdrop: imgRef(info.poster) };
     const bits = [];
     if (info.source) bits.push(info.source);
     if (info.rating) bits.push("★ " + info.rating);
@@ -377,7 +397,7 @@ export async function screen(input) {
   const info = videoInfo(html, ref);
   const idM = String(ref).match(/-(\d+)\.shtml/);
   const children = [{ type: "Text", text: info.title, style: "h1" }];
-  if (info.poster) children.push({ type: "Image", url: info.poster, width: 320, height: 200, borderRadius: "small" });
+  if (info.poster) children.push({ type: "Image", url: info.poster, width: 320, height: 200, borderRadius: "small", headers: IMAGE_HEADERS });
   const meta = [info.source, info.rating ? "★ " + info.rating : "", info.duration].filter(Boolean).join(" · ");
   if (meta) children.push({ type: "Text", text: meta });
   if (info.description) children.push({ type: "Text", text: info.description });
@@ -397,8 +417,8 @@ export async function screen(input) {
     variant: "primary",
     onTap: { go: { title: { ref, kind: "movie", id: idM ? idM[1] : undefined, title: info.title } } },
   });
-  const related = parseCards(html).filter((x) => x.ref !== ref).slice(0, 12);
-  if (related.length) children.push({ type: "titleRail", title: "Relacionados", items: related });
+  const related = parseCards(html).filter((x) => x.ref !== ref).slice(0, 12).map((x) => ({ ...x, poster: x.poster && x.poster.handle ? x.poster.handle : x.poster }));
+  if (related.length) children.push({ type: "titleRail", title: "Relacionados", items: related, headers: IMAGE_HEADERS });
   return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
 }
 
